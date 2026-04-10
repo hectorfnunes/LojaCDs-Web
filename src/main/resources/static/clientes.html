@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientes — Loja de CDs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">VINYL</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section-title">Cadastros</div>
+      <a href="cds.html"><span class="nav-icon">💿</span> CDs</a>
+      <a href="clientes.html" class="active"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="funcionarios.html" id="nav-funcionarios"><span class="nav-icon">🏷️</span> Funcionários</a>
+      <div class="nav-section-title">Operações</div>
+      <a href="vendas.html"><span class="nav-icon">🛒</span> Vendas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <span class="topbar-title">👤 Clientes</span>
+    </header>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="table-header">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="busca-cliente" class="form-control" placeholder="Buscar por nome, CPF ou e-mail…" />
+          </div>
+          <button class="btn btn-primary" onclick="abrirModalNovo()">+ Novo Cliente</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-clientes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo / Editar Cliente -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cli-titulo">Novo Cliente</span>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-cliente" novalidate>
+        <input type="hidden" id="cli-id" />
+
+        <div class="form-group">
+          <label for="cli-nome">Nome Completo *</label>
+          <input type="text" id="cli-nome" class="form-control" placeholder="Nome do cliente" data-required maxlength="100" />
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cli-cpf">CPF *</label>
+            <input type="text" id="cli-cpf" class="form-control" placeholder="000.000.000-00" data-required data-type="cpf" maxlength="14" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="cli-telefone">Telefone</label>
+            <input type="text" id="cli-telefone" class="form-control" placeholder="(00)00000-0000" maxlength="15" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cli-email">E-mail</label>
+          <input type="email" id="cli-email" class="form-control" placeholder="email@exemplo.com" data-type="email" maxlength="100" />
+          <span class="form-error"></span>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarCliente()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal confirm-modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar Exclusão</span>
+      <button class="modal-close" onclick="closeModal('modal-confirmar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">⚠️</div>
+      <p id="confirm-msg" class="confirm-text"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/main.js"></script>
+<script src="js/clientes.js"></script>
+</body>
+</html>

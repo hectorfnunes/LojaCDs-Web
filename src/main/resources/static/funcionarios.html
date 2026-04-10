@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funcionários — Loja de CDs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">VINYL</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section-title">Cadastros</div>
+      <a href="cds.html"><span class="nav-icon">💿</span> CDs</a>
+      <a href="clientes.html"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="funcionarios.html" class="active" id="nav-funcionarios"><span class="nav-icon">🏷️</span> Funcionários</a>
+      <div class="nav-section-title">Operações</div>
+      <a href="vendas.html"><span class="nav-icon">🛒</span> Vendas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <span class="topbar-title">🏷️ Funcionários</span>
+    </header>
+
+    <!-- Aviso de acesso restrito (exibido para Atendentes) -->
+    <div class="page-body" id="aviso-restrito" style="display:none">
+      <div class="card" style="text-align:center;padding:60px 32px;">
+        <div style="font-size:3rem;margin-bottom:16px;">🔒</div>
+        <h2 style="margin-bottom:8px;">Acesso Restrito</h2>
+        <p class="text-dim">Esta página é acessível somente para Gerentes.</p>
+        <a href="dashboard.html" class="btn btn-primary mt-16">Voltar ao Dashboard</a>
+      </div>
+    </div>
+
+    <div class="page-body" id="conteudo-principal">
+      <div class="card">
+        <div class="table-header">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="busca-func" class="form-control" placeholder="Buscar por nome, CPF ou cargo…" />
+          </div>
+          <button class="btn btn-primary" onclick="abrirModalNovo()">+ Novo Funcionário</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Cargo</th>
+                <th>Salário</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-funcs"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo / Editar Funcionário -->
+<div class="modal-overlay" id="modal-func">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-func-titulo">Novo Funcionário</span>
+      <button class="modal-close" onclick="closeModal('modal-func')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-func" novalidate>
+        <input type="hidden" id="func-id" />
+
+        <div class="form-group">
+          <label for="func-nome">Nome Completo *</label>
+          <input type="text" id="func-nome" class="form-control" placeholder="Nome do funcionário" data-required maxlength="100" />
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="func-cpf">CPF *</label>
+            <input type="text" id="func-cpf" class="form-control" placeholder="000.000.000-00" data-required data-type="cpf" maxlength="14" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="func-cargo">Cargo *</label>
+            <select id="func-cargo" class="form-control" data-required>
+              <option value="" disabled selected>Selecione</option>
+              <option value="Gerente">Gerente</option>
+              <option value="Funcionário">Funcionário</option>
+            </select>
+            <span class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="func-salario">Salário (R$) *</label>
+          <input type="number" id="func-salario" class="form-control" placeholder="0.00" step="0.01" data-required data-type="posnum" />
+          <span class="form-error"></span>
+        </div>
+
+        <div class="form-group" id="linha-senha">
+          <label for="func-senha">Senha de acesso ao sistema *</label>
+          <input type="password" id="func-senha" class="form-control" placeholder="Senha para login" data-required />
+          <span class="form-error"></span>
+          <small class="text-dim" style="font-size:0.75rem;">
+            O funcionário usará CPF + esta senha para entrar no sistema.
+          </small>
+        </div>
+        
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-func')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFuncionario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal confirm-modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar Exclusão</span>
+      <button class="modal-close" onclick="closeModal('modal-confirmar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">⚠️</div>
+      <p id="confirm-msg" class="confirm-text"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/main.js"></script>
+<script src="js/funcionarios.js"></script>
+</body>
+</html>

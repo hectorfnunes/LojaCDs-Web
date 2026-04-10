@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendas — Loja de CDs</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .venda-layout { display:grid; grid-template-columns:1fr 360px; gap:20px; align-items:start; }
+    @media (max-width:900px) { .venda-layout { grid-template-columns:1fr; } }
+    .carrinho-vazio { text-align:center; padding:40px 20px; color:var(--text-dim); }
+    .carrinho-vazio .icon { font-size:2.5rem; margin-bottom:8px; }
+    .item-carrinho { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); gap:10px; }
+    .item-carrinho:last-child { border-bottom:none; }
+    .item-info { flex:1; }
+    .item-titulo { font-weight:600; font-size:0.875rem; }
+    .item-sub { font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim); }
+    .item-qtd { display:flex; align-items:center; gap:6px; }
+    .qtd-btn { width:26px; height:26px; background:var(--surface2); border:1px solid var(--border); border-radius:4px; color:var(--text); cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:background 0.1s; }
+    .qtd-btn:hover { background:var(--border); }
+    .qtd-num { font-family:var(--font-mono); font-size:0.85rem; min-width:24px; text-align:center; }
+    .total-row { display:flex; justify-content:space-between; align-items:center; padding:16px 0 0; border-top:1px solid var(--border); margin-top:8px; }
+    .total-label { font-family:var(--font-mono); font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; }
+    .total-valor { font-family:var(--font-head); font-size:1.8rem; color:var(--accent); }
+    .cd-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px; }
+    .cd-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:14px; cursor:pointer; transition:border-color 0.15s, transform 0.1s; position:relative; }
+    .cd-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .cd-card.sem-estoque { opacity:0.45; cursor:not-allowed; pointer-events:none; }
+    .cd-card .cd-titulo { font-weight:600; font-size:0.875rem; margin-bottom:4px; }
+    .cd-card .cd-artista { font-size:0.75rem; color:var(--text-dim); margin-bottom:8px; }
+    .cd-card .cd-preco { font-family:var(--font-mono); color:var(--accent); font-size:0.85rem; }
+    .cd-card .cd-estoque { font-family:var(--font-mono); font-size:0.65rem; color:var(--text-dim); margin-top:4px; }
+    .cd-add-btn { position:absolute; top:10px; right:10px; width:24px; height:24px; background:var(--accent); color:var(--bg); border-radius:50%; font-size:1rem; display:flex; align-items:center; justify-content:center; font-weight:bold; opacity:0; transition:opacity 0.15s; }
+    .cd-card:hover .cd-add-btn { opacity:1; }
+    .historico-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.85rem; gap:10px; cursor:pointer; border-radius:4px; transition:background 0.1s; }
+    .historico-item:hover { background:var(--surface2); padding-left:6px; }
+    .historico-item:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">VINYL</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section-title">Cadastros</div>
+      <a href="cds.html"><span class="nav-icon">💿</span> CDs</a>
+      <a href="clientes.html"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="funcionarios.html" id="nav-funcionarios"><span class="nav-icon">🏷️</span> Funcionários</a>
+      <div class="nav-section-title">Operações</div>
+      <a href="vendas.html" class="active"><span class="nav-icon">🛒</span> Vendas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <span class="topbar-title">🛒 Registrar Venda</span>
+    </header>
+    <div class="page-body">
+      <div class="venda-layout">
+
+        <div>
+          <div class="card">
+            <div class="card-title">Selecione os CDs</div>
+            <div class="form-group mb-16">
+              <label for="sel-cliente">Cliente (opcional)</label>
+              <select id="sel-cliente" class="form-control" style="appearance:none;">
+                <option value="">— Sem cliente identificado —</option>
+              </select>
+            </div>
+            <div class="search-input-wrapper mb-16" style="max-width:100%;margin-bottom:16px;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="busca-cd-venda" class="form-control" placeholder="Filtrar por título, artista ou gênero…" />
+            </div>
+            <div class="cd-grid" id="cd-grid"></div>
+          </div>
+        </div>
+
+        <div style="position:sticky;top:72px;">
+          <div class="card">
+            <div class="card-title">Carrinho</div>
+            <div id="carrinho-vazio" class="carrinho-vazio">
+              <div class="icon">🛒</div>
+              <p>Nenhum item adicionado</p>
+              <p style="font-size:0.78rem;margin-top:4px;">Clique em um CD ao lado</p>
+            </div>
+            <div id="lista-carrinho" style="display:none;"></div>
+            <div class="total-row" id="total-row" style="display:none;">
+              <div>
+                <div class="total-label">Total</div>
+                <div class="total-valor" id="total-valor">R$ 0,00</div>
+              </div>
+              <button class="btn btn-primary" onclick="finalizarVenda()">Finalizar</button>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-title">
+              Histórico de Vendas
+              <span class="text-dim" style="font-size:0.72rem;font-weight:400;"> (clique para detalhes)</span>
+            </div>
+            <div id="historico-vendas"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Modal de detalhes da venda -->
+<div class="modal-overlay" id="modal-detalhe-venda">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <span class="modal-title">🧾 Detalhes da Venda</span>
+      <button class="modal-close" onclick="closeModal('modal-detalhe-venda')">✕</button>
+    </div>
+    <div class="modal-body" id="detalhe-venda-corpo" style="max-height:70vh;overflow-y:auto;">
+      Carregando...
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-detalhe-venda')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/main.js"></script>
+<script src="js/vendas.js"></script>
+</body>
+</html>

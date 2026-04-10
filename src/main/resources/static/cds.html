@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDs — Loja de CDs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">VINYL</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section-title">Cadastros</div>
+      <a href="cds.html" class="active"><span class="nav-icon">💿</span> CDs</a>
+      <a href="clientes.html"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="funcionarios.html" id="nav-funcionarios"><span class="nav-icon">🏷️</span> Funcionários</a>
+      <div class="nav-section-title">Operações</div>
+      <a href="vendas.html"><span class="nav-icon">🛒</span> Vendas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <!-- ===== CONTEÚDO ===== -->
+  <div class="main-content">
+    <header class="topbar">
+      <span class="topbar-title">💿 Catálogo de CDs</span>
+    </header>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="table-header">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="busca-cd" class="form-control" placeholder="Buscar por título, artista ou gênero…" />
+          </div>
+          <button class="btn btn-primary" onclick="abrirModalNovo()">+ Novo CD</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Artista</th>
+                <th>Gênero</th>
+                <th>Ano</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cds">
+              <!-- Dados simulados (Etapa 8 — sem back-end) -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: NOVO / EDITAR CD ===== -->
+<div class="modal-overlay" id="modal-cd">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cd-titulo">Novo CD</span>
+      <button class="modal-close" onclick="closeModal('modal-cd')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-cd" novalidate>
+        <input type="hidden" id="cd-id" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cd-titulo">Título *</label>
+            <input type="text" id="cd-titulo" class="form-control" placeholder="Nome do álbum" data-required maxlength="100" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="cd-artista">Artista *</label>
+            <input type="text" id="cd-artista" class="form-control" placeholder="Nome do artista" data-required maxlength="100" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cd-genero">Gênero *</label>
+            <input type="text" id="cd-genero" class="form-control" placeholder="Rock, Pop, MPB…" data-required maxlength="50" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="cd-ano">Ano *</label>
+            <input type="number" id="cd-ano" class="form-control" placeholder="Ex: 2024" data-required data-type="ano" min="1900" max="2026" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cd-preco">Preço (R$) *</label>
+            <input type="number" id="cd-preco" class="form-control" placeholder="0.00" step="0.01" data-required data-type="posnum" />
+            <span class="form-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="cd-estoque">Estoque *</label>
+            <input type="number" id="cd-estoque" class="form-control" placeholder="0" data-required data-type="int" min="0" />
+            <span class="form-error"></span>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-cd')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarCD()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação global -->
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal confirm-modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar Exclusão</span>
+      <button class="modal-close" onclick="closeModal('modal-confirmar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">⚠️</div>
+      <p id="confirm-msg" class="confirm-text">Deseja realmente excluir este CD?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/main.js"></script>
+<script src="js/cds.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Loja de CDs</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">VINYL</div>
+      <div class="logo-sub">Sistema de Gestão</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Principal</div>
+      <a href="dashboard.html" class="active"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section-title">Cadastros</div>
+      <a href="cds.html"><span class="nav-icon">💿</span> CDs</a>
+      <a href="clientes.html"><span class="nav-icon">👤</span> Clientes</a>
+      <a href="funcionarios.html" id="nav-funcionarios"><span class="nav-icon">🏷️</span> Funcionários</a>
+      <div class="nav-section-title">Operações</div>
+      <a href="vendas.html"><span class="nav-icon">🛒</span> Vendas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="logout()">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <span class="topbar-title">Dashboard</span>
+    </header>
+
+    <div class="page-body">
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">CDs no Catálogo</div>
+          <div class="stat-value text-accent" id="stat-cds">—</div>
+          <div class="stat-icon">💿</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clientes</div>
+          <div class="stat-value" id="stat-clientes">—</div>
+          <div class="stat-icon">👤</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Funcionários</div>
+          <div class="stat-value" id="stat-funcs">—</div>
+          <div class="stat-icon">🏷️</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Vendas Realizadas</div>
+          <div class="stat-value" id="stat-vendas">—</div>
+          <div class="stat-icon">🛒</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Acesso Rápido</div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="cds.html"          class="btn btn-primary">💿 Gerenciar CDs</a>
+          <a href="clientes.html"     class="btn btn-ghost">👤 Clientes</a>
+          <a href="funcionarios.html" class="btn btn-ghost" id="btn-func">🏷️ Funcionários</a>
+          <a href="vendas.html"       class="btn btn-ghost">🛒 Nova Venda</a>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-title">Informações da Loja</div>
+        <p class="text-dim" style="font-size:0.875rem; line-height:1.8;">
+          Bem-vindo ao <strong style="color:var(--text)">VINYL — Sistema de Gestão</strong>.<br>
+          Use este painel para gerenciar o catálogo de CDs, cadastrar clientes, controlar
+          sua equipe e registrar vendas com facilidade.
+        </p>
+        <div style="margin-top:16px; display:grid; gap:8px; font-size:0.85rem;">
+          <div>📦 <strong>Estoque:</strong> Acesse <a href="cds.html" style="color:var(--accent)">CDs</a> para adicionar, editar ou remover títulos do catálogo.</div>
+          <div>👤 <strong>Clientes:</strong> Cadastre clientes para vincular às vendas e facilitar o atendimento.</div>
+          <div>🛒 <strong>Vendas:</strong> Registre vendas em <a href="vendas.html" style="color:var(--accent)">Vendas</a> — o estoque é atualizado automaticamente.</div>
+          <div>🏷️ <strong>Funcionários:</strong> Gerencie a equipe (visível apenas para Gerentes).</div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="badge badge-success">✔ Sistema online</span>
+          <span class="badge badge-success">✔ Banco conectado</span>
+          <span class="badge badge-dim">VINYL v1.0</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="modal-overlay" id="modal-confirmar">
+  <div class="modal confirm-modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">Confirmar</span>
+      <button class="modal-close" onclick="closeModal('modal-confirmar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-icon">⚠️</div>
+      <p id="confirm-msg" class="confirm-text">Deseja realmente excluir este registro?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  const BASE_URL = 'http://localhost:8080';
+
+  function verificarSessao() {
+    const raw = sessionStorage.getItem('usuario');
+    if (!raw) { window.location.href = 'login.html'; return null; }
+    return JSON.parse(raw);
+  }
+
+  function logout() {
+    sessionStorage.removeItem('usuario');
+    window.location.href = 'login.html';
+  }
+
+  (function() {
+    const usuario = verificarSessao();
+    if (!usuario) return;
+
+    document.getElementById('user-name').textContent   = usuario.nome;
+    document.getElementById('user-role').textContent   = usuario.cargo;
+    document.getElementById('user-avatar').textContent = usuario.nome.charAt(0).toUpperCase();
+
+    if (usuario.cargo !== 'Gerente') {
+      const navFunc = document.getElementById('nav-funcionarios');
+      const btnFunc = document.getElementById('btn-func');
+      if (navFunc) navFunc.style.display = 'none';
+      if (btnFunc) btnFunc.style.display = 'none';
+    }
+
+    fetch(`${BASE_URL}/api/dashboard/stats`)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('stat-cds').textContent      = data.cds;
+        document.getElementById('stat-clientes').textContent = data.clientes;
+        document.getElementById('stat-funcs').textContent    = data.funcionarios;
+        document.getElementById('stat-vendas').textContent   = data.vendas;
+      })
+      .catch(() => {
+        ['stat-cds','stat-clientes','stat-funcs','stat-vendas']
+          .forEach(id => document.getElementById(id).textContent = '—');
+      });
+  })();
+</script>
+</body>
+</html>
